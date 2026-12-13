@@ -6,6 +6,7 @@ set common=/nologo /utf-8 /O2 /std:c++20 /EHsc /MT /DNOMINMAX /DWIN32_LEAN_AND_M
 if "%1"=="test" (
  cl %common% test.cpp /Fe:test.exe
 ) else (
- cl %common% /LD plugin.cpp /link /OUT:..\plugins\GarageLens.asi /IMPLIB:GarageLens.lib /INCREMENTAL:NO
+ if not exist ..\packages\garage_lens\plugins mkdir ..\packages\garage_lens\plugins
+ cl %common% /LD plugin.cpp /link /OUT:..\packages\garage_lens\plugins\GarageLens.asi /IMPLIB:GarageLens.lib /INCREMENTAL:NO
 )
 exit /b %errorlevel%

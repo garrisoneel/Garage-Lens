@@ -15,8 +15,13 @@ internal static partial class Setup {
     internal const string ViseUrl="https://github.com/letilav0/VISE/releases/tag/v0.5.0";
     internal static readonly string[] Layouts={"","bin","runtime","runtime/bin","target/release","target/diag","target/debug","larp/bin","vodka/bin","minixs/bin","dilih/bin","jaxe/bin","vesper","larp","vodka"};
     static readonly Regex Runner=new Regex(@"^(?:larp[\w.-]*|vodka[\w.-]*|gimzzy[\w.-]*|gimmzy[\w.-]*|scarlett[\w.-]*|thanos[\w.-]*|kittygasm[\w.-]*|dilih[\w.-]*|jaxe[\w.-]*|minixs[\w.-]*|darner[\w.-]*|(?:re)?victory[\w.-]*|oceandrive[\w.-]*|vesper[a]?|foxhound|bandaid|nerr|harp|darp|kestrel|vibox|ghostx|larpcity|quicksilvervi|viking|legend|vice|xmem(?:-win)?|ditto)\.exe$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
-    const string Asi="plugins/GarageLens.asi",Dir="plugins/GarageLens/",Script="scripts/GarageLens.luau";
-    static bool Setting(string n){return n==Dir+"aliases.txt"||n==Dir+"GarageLens.ini";}
+    const string Package="packages/garage_lens/",Asi=Package+"plugins/GarageLens.asi",Script=Package+"scripts/main.luau",Manifest=Package+"vise.mod.json",Data=Package+"data/";
+    const string PackagesRequired="VISE packages required. This VISE bundle does not declare the packages feature. Install a package-capable VISE build, then refresh.";
+    static bool Setting(string n){return n==Data+"aliases.txt"||n==Data+"GarageLens.ini";}
+    static bool Feature(string json,string name){
+        var list=Regex.Match(json,"\"features\"\\s*:\\s*\\[([^\\]]*)\\]",RegexOptions.Singleline);
+        return list.Success&&Regex.IsMatch(list.Groups[1].Value,"\""+Regex.Escape(name)+"\"");
+    }
     internal static string Executable(string root){
         if(!Directory.Exists(root))return null;
         return Directory.EnumerateFiles(root,"*.exe").Select(Path.GetFileName)
@@ -50,7 +55,7 @@ internal static partial class Setup {
         return found.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p=>p).ToList();
     }
     internal static bool Installed(string root){return File.Exists(Path.Combine(root,Asi));}
-    internal static string Check(string root,bool uninstall){
+    internal static string Check(string root,bool uninstall,bool packages=true){
         string exe=Executable(root);
         if(exe==null)return "Choose the runner folder or its .exe file.";
         foreach(var file in Directory.GetFiles(root,"*.exe").Where(f=>Runner.IsMatch(Path.GetFileName(f))))
@@ -64,12 +69,14 @@ internal static partial class Setup {
                 return "VISE 0.5.0 required. Missing • "+f;
             }
         string bundle=Path.Combine(root,"vise-bundle.json");
-        if(File.Exists(bundle)){
-            string json=File.ReadAllText(bundle);
-            if(!Regex.IsMatch(json,"\"target_build\"\\s*:\\s*\"1\\.0\\.2\\.1\"")||
-               !Regex.IsMatch(json,"\"version\"\\s*:\\s*\"0\\.5\\.\\d+\""))
-                return "Unverified VISE version. Use VISE 0.5.x for 1.0.2.1.";
-        }
+        if(!File.Exists(bundle))
+            return "VISE bundle metadata missing. Install a package-capable VISE build, then refresh.";
+        string json=File.ReadAllText(bundle);
+        if(!Regex.IsMatch(json,"\"target_build\"\\s*:\\s*\"1\\.0\\.2\\.1\"")||
+           !Regex.IsMatch(json,"\"version\"\\s*:\\s*\"0\\.5\\.\\d+\""))
+            return "Unverified VISE version. Use VISE 0.5.x for 1.0.2.1.";
+        if(packages&&!Feature(json,"packages"))
+            return PackagesRequired;
         bool inVise=false,overlay=false;
         foreach(string line in File.ReadLines(Path.Combine(root,"vise.ini"))){
             string value=line.Split(';','#')[0].Trim();
@@ -100,7 +107,7 @@ internal static partial class Setup {
         string err=Check(root,remove);if(err!=null)throw new IOException(err);
         using(var zip=new ZipArchive(Resource("GarageLens.zip"),ZipArchiveMode.Read)){
             var entries=zip.Entries.Where(e=>e.Name!="").OrderBy(e=>e.FullName==Asi?1:0).ToArray();
-            if(entries.Length!=201||entries.Count(e=>e.FullName==Asi)!=1||entries.Count(e=>e.FullName==Script)!=1)
+            if(entries.Length!=202||entries.Count(e=>e.FullName==Asi)!=1||entries.Count(e=>e.FullName==Script)!=1||entries.Count(e=>e.FullName==Manifest)!=1)
                 throw new InvalidDataException("Payload");
             string stamp=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,8);
             string backup=Safe(root,"GarageLens-Backups/"+stamp);
@@ -108,7 +115,7 @@ internal static partial class Setup {
             try{
                 foreach(var entry in entries){
                     string key=entry.FullName;
-                    if(key!=Asi&&key!=Script&&!key.StartsWith(Dir,StringComparison.Ordinal))throw new InvalidDataException(key);
+                    if(key!=Manifest&&!key.StartsWith(Package,StringComparison.Ordinal))throw new InvalidDataException(key);
                     string dst=Safe(root,key),old=Path.Combine(backup,key);
                     bool exists=File.Exists(dst);
                     progress(++number*100/entries.Length);

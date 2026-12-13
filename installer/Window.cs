@@ -99,7 +99,7 @@ internal class Launcher:Form{
         canInstallVise=false;framework.Text="VISE guide  ↗";framework.BackColor=panel;framework.ForeColor=mint;
         install.Text="Install";
         model.ForeColor=mint;model.Text="Waiting for a folder";
-        status.Text="Requires VISE 0.5.x with overlay and Luau enabled.";
+        status.Text="Requires a package-capable VISE build with overlay and Luau enabled.";
         if(root=="")return;
         try{
             string exe=Setup.Executable(root);
@@ -113,7 +113,7 @@ internal class Launcher:Form{
                 string blocker=Setup.ViseBlock(root);
                 if(blocker==null){
                     canInstallVise=true;framework.Text="Install VISE";framework.BackColor=mint;framework.ForeColor=BackColor;
-                    status.Text="VISE is missing. Install VISE 0.5.0 first, then choose Install Garage Lens.";
+                    status.Text="VISE is missing. The pinned 0.5.0 download does not declare the packages feature; install a package-capable VISE build first.";
                 }else status.Text=msg+"   "+blocker;
             }
             install.Enabled=msg==null;

@@ -1,13 +1,18 @@
 GARAGE LENS  /  0.4.1 beta
-Scooter Bros   •   GTA VI 1.0.2.1   •   Windows x64   •   VISE 0.5.0
+Scooter Bros   •   GTA VI 1.0.2.1   •   Windows x64   •   VISE package build
 https://github.com/GreyTheImp/Garage-Lens/releases/tag/v0.4.1
 
 Windows setup
 Close the game and run Garage-Lens-Setup.exe from the release page.
-Select the folder with the runner executable. If VISE is missing, choose
-Install VISE and accept the download. Then choose Install Garage Lens.
-The installer keeps your settings, aliases and local image cache.
-Uninstall keeps shared VISE files. See README.md for removal details.
+Select the folder with the runner executable. Garage Lens installs as one
+VISE package, packages\garage_lens. VISE must be a package-capable build:
+vise-bundle.json must list "packages" under "features". The pinned 0.5.0
+bundle downloaded by Install VISE does not, so setup reports
+"VISE packages required" and does not install an inert package. Install a
+package-capable VISE build, then choose Refresh and Install Garage Lens.
+The installer keeps GarageLens.ini, aliases.txt and the local image cache.
+Uninstall removes installed files from packages\garage_lens and keeps shared
+VISE files. See README.md for removal details.
 
 Highlight a vehicle in Scooter Bros. The preview stays in a fixed position
 on the left side of the screen. Controls and the original name remain visible.
@@ -20,7 +25,7 @@ Changes in 0.4.1
   have front three-quarter images. The 87 other entries require the optional
   catalog images. Scooter Bros availability is unconfirmed for those.
 • A fixed HUD retains the last recognized model through camera motion,
-  comparing the name shape and checking faint outlines. GarageLens.luau
+  comparing the name shape and checking faint outlines. scripts\main.luau
   reports phone visibility and back/select presses through VISE events.
   When the phone remains open without a readable row, the previous card
   can stay on screen for up to 6.5 seconds. HoldMs applies without the
@@ -28,10 +33,11 @@ Changes in 0.4.1
 • The new low front three-quarter images are AI-generated from visual
   references. Details, paint, wheels and emblems may differ from the game.
   Variants still use the base model portrait except the Venturas BLVD.
-• Upgrading from 0.3.2 or 0.4.0 with 281 cached images? Close the game, replace
-  plugins\GarageLens.asi and copy plugins\GarageLens\portraits into
-  the matching location in the runner folder. Also install scripts\GarageLens.luau in
-  the scripts folder and enable vise-luau.asi. Keep all other settings.
+• Upgrading from 0.3.2 or 0.4.0 with 281 cached images? Close the game,
+  install a package-capable VISE build, copy the complete packages\garage_lens
+  folder into the runner folder and keep your GarageLens.ini, aliases.txt and
+  data\images. Remove the old flat plugins\GarageLens.asi, plugins\GarageLens
+  and scripts\GarageLens.luau. Keep all other settings.
 • A missing portrait falls back to the local image cache. Set UsePortraits=0
   under [Preview] in GarageLens.ini and restart to use the old images.
   If omitted, UsePortraits defaults to 1.
@@ -57,18 +63,23 @@ Manual installation
    GTA VI Explorer and Leonida Hub, verifies their SHA-256 digests and converts them to PNG.
    Wait for “281 ready, 0 failed”. Run again to resume an interrupted download.
    The downloader needs .NET Framework 4.8 and the Windows WebP codec.
-3. Close the game. Copy plugins and scripts next to the runner executable.
-   Back up existing settings and aliases before merging folders.
-   Check plugins\GarageLens.asi, plugins\GarageLens\studio.png and
-   plugins\GarageLens\portraits\comet7.png and, if downloaded, plugins\GarageLens\images\comet7.png.
-4. Use VISE 0.5.0 with enable_overlay = true in vise.ini. Run the game
+   It writes the cache to packages\garage_lens\data\images.
+3. Close the game. Copy the whole packages\garage_lens folder into the
+   runner's packages folder. Do not split it into plugins\ and scripts\.
+   Check packages\garage_lens\vise.mod.json,
+   packages\garage_lens\plugins\GarageLens.asi,
+   packages\garage_lens\scripts\main.luau,
+   packages\garage_lens\data\studio.png,
+   packages\garage_lens\data\portraits\comet7.png and, if downloaded,
+   packages\garage_lens\data\images\comet7.png.
+4. Use a package-capable VISE build with enable_overlay = true in vise.ini.
+   Its vise-bundle.json must list "packages" under "features". Run the game
    in borderless windowed mode and select a vehicle in Scooter Bros.
    Ctrl + Shift + L toggles previews for this session.
 
-Custom names can be mapped in plugins\GarageLens\aliases.txt using
+Custom names can be mapped in packages\garage_lens\data\aliases.txt using
 Laguna=comet7, for example. See models.txt for IDs. Restart after editing.
-To uninstall, close the game and remove plugins\GarageLens.asi,
-plugins\GarageLens and scripts\GarageLens.luau only.
+To uninstall, close the game and remove the packages\garage_lens folder only.
 
 While active with the game in front, the plugin samples a region of the
 visible game window to locate the selection outline. Windows OCR reads

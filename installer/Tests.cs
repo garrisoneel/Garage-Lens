@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Drawing;
 using System.Windows.Forms;
@@ -21,7 +22,7 @@ internal static class Tests {
         foreach(string f in new[]{"vise_core.dll","xinput1_4.dll","plugins/vise-luau.asi","profiles/1.0.2.1.json","profiles/natives.1.0.2.1.json"})
             Make(dir,f);
         Make(dir,"vise.ini","[vise]\nenable_overlay = true\n");
-        Make(dir,"vise-bundle.json","{\"version\":\"0.5.0\",\"target_build\":\"1.0.2.1\"}");
+        Make(dir,"vise-bundle.json","{\"version\":\"0.5.0\",\"target_build\":\"1.0.2.1\",\"features\":[\"packages\"]}");
     }
     static void Preview(string dir,bool ready){
         using(var w=new Launcher(dir)){
@@ -60,8 +61,11 @@ internal static class Tests {
             Assert(Setup.Check(root,false)!=null,"integrated host");
             Host(root);Make(root,"vise.ini",";enable_overlay = true\nenable_overlay = false");
             Assert(Setup.Check(root,false)!=null,"disabled HUD");
-            Host(root);Make(root,"vise-bundle.json","{\"target_build\":\"1.0.3.0\",\"version\":\"0.5.0\"}");
+            Host(root);Make(root,"vise-bundle.json","{\"target_build\":\"1.0.3.0\",\"version\":\"0.5.0\",\"features\":[\"packages\"]}");
             Assert(Setup.Check(root,false)!=null,"wrong build");
+            Host(root);Make(root,"vise-bundle.json","{\"target_build\":\"1.0.2.1\",\"version\":\"0.5.0\",\"features\":[]}");
+            string feature=Setup.Check(root,false);
+            Assert(feature!=null&&feature.Contains("packages"),"packages feature required");
             Host(root);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -78,17 +82,23 @@ internal static class Tests {
             try{Setup.InstallVise(clean,data,n=>{if(n>=90)throw new IOException("test");});throw new Exception("rollback not tested");}catch(IOException){}
             Assert(Setup.ViseBlock(clean)==null,"VISE rollback");
             Setup.InstallVise(clean,data,n=>{});
-            Assert(Setup.Check(clean,false)==null&&Setup.ViseBlock(clean)!=null,"VISE ready");
+            Assert(Setup.Check(clean,false,false)==null&&Setup.ViseBlock(clean)!=null,"VISE ready");
+            string ready=Setup.Check(clean,false);
+            Assert(ready!=null&&ready.Contains("packages"),"package support required");
             var collision=Path.Combine(baseDir,"Other");
             Make(collision,"vodka.exe");var proxy=Make(collision,"xinput1_4.dll","other");
             try{Setup.InstallVise(collision,data,n=>{});throw new Exception("conflict");}catch(IOException){}
             Assert(File.ReadAllText(proxy)=="other","existing proxy protected");
-            string unrelated=Make(root,"plugins/other.asi"),ini=Make(root,"plugins/GarageLens/GarageLens.ini","my settings"),
-                aliases=Make(root,"plugins/GarageLens/aliases.txt","my aliases"),script=Path.Combine(root,"scripts/GarageLens.luau"),
-                asi=Path.Combine(root,"plugins/GarageLens.asi"),tiles=Path.Combine(root,"plugins/GarageLens/portraits");
+            string unrelated=Make(root,"plugins/other.asi"),ini=Make(root,"packages/garage_lens/data/GarageLens.ini","my settings"),
+                aliases=Make(root,"packages/garage_lens/data/aliases.txt","my aliases"),script=Path.Combine(root,"packages/garage_lens/scripts/main.luau"),
+                asi=Path.Combine(root,"packages/garage_lens/plugins/GarageLens.asi"),tiles=Path.Combine(root,"packages/garage_lens/data/portraits"),
+                manifest=Path.Combine(root,"packages/garage_lens/vise.mod.json");
+            using(var zip=new ZipArchive(Setup.Resource("GarageLens.zip"),ZipArchiveMode.Read))
+                Assert(zip.Entries.Count==202&&zip.Entries.Count(e=>e.FullName.StartsWith("packages/garage_lens/data/portraits/"))==194,"zip payload");
             int progress=0;
             Setup.Apply(root,false,n=>progress=n);
-            Assert(progress==100&&File.Exists(asi)&&File.Exists(script)&&Directory.GetFiles(tiles,"*.png").Length==194,"installed");
+            Assert(progress==100&&File.Exists(asi)&&File.Exists(script)&&File.Exists(manifest)&&File.ReadAllText(manifest).Contains("\"vise.mod.v1\"")&&Directory.GetFiles(tiles,"*.png").Length==194,"installed");
+            Assert(File.Exists(Path.Combine(root,"packages/garage_lens/data/models.txt"))&&File.Exists(Path.Combine(root,"packages/garage_lens/data/variants.txt"))&&File.Exists(Path.Combine(root,"packages/garage_lens/data/studio.png")),"data files");
             Setup.Apply(root,false,n=>{});
             var backups=Path.Combine(root,"GarageLens-Backups");
             Assert(!Directory.Exists(backups),"no redundant backup");
@@ -103,7 +113,7 @@ internal static class Tests {
             Assert(Directory.GetFiles(backups,Path.GetFileName(tile),SearchOption.AllDirectories).Any(f=>File.ReadAllText(f)=="previous"),"backup");
             File.WriteAllText(tile,"custom");
             Setup.Apply(root,true,n=>{});
-            Assert(!File.Exists(asi)&&!File.Exists(script)&&Directory.GetFiles(tiles).Length==1,"uninstalled");
+            Assert(!File.Exists(asi)&&!File.Exists(script)&&!File.Exists(manifest)&&Directory.GetFiles(tiles).Length==1,"uninstalled");
             Assert(File.ReadAllText(tile)=="custom"&&File.ReadAllText(ini)=="my settings"&&File.ReadAllText(aliases)=="my aliases"&&File.ReadAllText(unrelated)=="sample","preserved");
             Console.WriteLine("PASS {0} checks, {1} layouts",count,i);return 0;
         }catch(Exception ex){Console.Error.WriteLine(ex);return 1;}

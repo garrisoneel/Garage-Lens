@@ -1,0 +1,9 @@
+{
+  "schema": "vise.mod.v1",
+  "id": "garage_lens",
+  "name": "Garage Lens",
+  "version": "0.4.1",
+  "entry": "scripts/main.luau",
+  "plugins": ["plugins/GarageLens.asi"],
+  "load_order": 0
+}

@@ -14,7 +14,7 @@ Highlight a car or motorcycle on the phone to see its portrait on the left of th
 
 1. Close the game and runner. Open **Garage-Lens-Setup.exe** on Windows 10 or 11 x64 with .NET Framework 4.8.
 2. Choose the installation containing your runner. You can also drag its folder or executable onto the window, or use **Browse**. Check the target path before confirming.
-3. If **Install VISE** appears, click it and confirm the download. Setup verifies the official [VISE 0.5.0 Windows bundle](https://github.com/letilav0/VISE/releases/tag/v0.5.0) against a pinned SHA-256 digest before installing the required components. You can skip this step if VISE is ready.
+3. Garage Lens installs as one VISE package, `packages\garage_lens`. VISE must be a package-capable build: its `vise-bundle.json` must list `packages` under `features`. The pinned [VISE 0.5.0 Windows bundle](https://github.com/letilav0/VISE/releases/tag/v0.5.0) that **Install VISE** downloads does not declare that feature. Setup reports the missing feature and stops with "VISE packages required"; it does not install a package that VISE would ignore. Install a package-capable VISE build first, then click **Refresh**. The VISE download URL and its pinned SHA-256 are unchanged.
 4. Click **Install Garage Lens**. Launch the game in borderless windowed mode, open Scooter Bros and highlight a vehicle. Press **Ctrl + Shift + L** to toggle previews for this session.
 
 ![English setup offering VISE when missing](docs/vise.png)
@@ -22,7 +22,7 @@ Highlight a car or motorcycle on the phone to see its portrait on the left of th
 <details>
 <summary>What gets installed with VISE?</summary>
 
-Setup downloads about 5.5 MB directly from the VISE GitHub release after confirmation. It installs the core, XInput proxy, Luau plugin, two game profiles, bundle metadata and license notices. It creates a fresh `vise.ini` with overlay and Luau watch enabled. It skips the trainer, example scripts and optional plugins. VISE loads local plugins and scripts, so check the contents of the target folder first.
+Setup downloads about 5.5 MB directly from the VISE GitHub release after confirmation. It installs the core, XInput proxy, Luau plugin, two game profiles, bundle metadata and license notices. It creates a fresh `vise.ini` with overlay and Luau watch enabled. It skips the trainer, example scripts and optional plugins. VISE loads local plugins and scripts, so check the contents of the target folder first. The pinned 0.5.0 bundle does not declare the `packages` feature, so it cannot load this package; install a package-capable VISE build before using **Install Garage Lens**.
 
 If another loader, a partial installation or an integrated script host is detected, setup leaves it in place. Check the runner documentation and the VISE release guide before making changes. For an existing VISE installation, check that `enable_overlay = true` is under `[vise]` in `vise.ini` and that `plugins/vise-luau.asi` is present. Click **Refresh** after making changes.
 
@@ -51,15 +51,17 @@ These are detection examples. A recognized filename does not confirm in-game com
 ![Studio previews of the Elegy Venturas BLVD and Mer-Can Blast](docs/studio.png)
 
 - **194 Studio portraits** are included. They are AI-generated from visual references. Wheels, paint, badges and other details can vary. Most special variants share the base model portrait.
-- **281 catalog models** are listed in total. Availability in Scooter Bros is unconfirmed for the other 87. For optional fallback pictures, extract the manual ZIP, run `Get_Images.exe` beside `images.tsv` and copy the resulting `plugins\GarageLens\images` folder into the same location under your runner. Each PC downloads those pictures separately. Keep the cache out of shared archives.
-- **Custom names** go in `plugins\GarageLens\aliases.txt`. For example, add `Laguna=comet7` for a Comet S2 named Laguna. Find model IDs in `models.txt`.
-- **Position and size** are controlled by `LeftPercent`, `TopPercent` and `WidthPercent` in `plugins\GarageLens\GarageLens.ini`. Restart the game after editing settings.
+- **281 catalog models** are listed in total. Availability in Scooter Bros is unconfirmed for the other 87. For optional fallback pictures, extract the manual ZIP, run `Get_Images.exe` beside `images.tsv` and copy the resulting `packages\garage_lens\data\images` folder into the same location under your runner. Each PC downloads those pictures separately. Keep the cache out of shared archives.
+- **Custom names** go in `packages\garage_lens\data\aliases.txt`. For example, add `Laguna=comet7` for a Comet S2 named Laguna. Find model IDs in `models.txt`.
+- **Position and size** are controlled by `LeftPercent`, `TopPercent` and `WidthPercent` in `packages\garage_lens\data\GarageLens.ini`. Restart the game after editing settings.
 
 Garage Lens uses local Windows OCR and outline matching on a region of the visible game window. It keeps frames and text in memory. It sends neither to a server. The companion script reports phone state and input events through VISE. The previous portrait can remain visible for up to 6.5 seconds during a loss of recognition. HDR, window occlusion, scaling and ambiguous text can affect matching. See [troubleshooting and image credits](README.txt).
 
 ## Update and uninstall
 
-**Update / repair** keeps settings, aliases and the optional image cache. Replaced files go into a dated folder under `GarageLens-Backups`. If a file operation fails, setup attempts to restore previous files. **Uninstall** removes matching Garage Lens files and keeps changed files, backups and shared VISE components.
+**Update / repair** keeps settings, aliases and the optional image cache. Replaced files go into a dated folder under `GarageLens-Backups`. If a file operation fails, setup attempts to restore previous files. **Uninstall** removes installed files from `packages\garage_lens` and keeps changed files, backups and shared VISE components.
+
+Installed files stay in that one folder: `vise.mod.json`, `plugins\GarageLens.asi`, `scripts\main.luau` and `data\` with `GarageLens.ini`, `aliases.txt`, `models.txt`, `variants.txt`, `studio.png` and 194 portraits under `portraits\`. The optional `data\images` cache is also kept there. There is no flat `plugins\GarageLens` or `scripts\GarageLens.luau` fallback.
 
 To undo a **fresh VISE installation made by this setup**, first check whether other mods depend on it. Close the game. If you no longer need VISE and have not upgraded it separately, back up and remove only the nine files listed in [Vise.cs](installer/Vise.cs) under `Parts`. Leave unrelated plugins and shared folders intact. Use the original installer for VISE installations managed elsewhere.
 

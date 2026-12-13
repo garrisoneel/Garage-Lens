@@ -15,7 +15,7 @@ class ImageSetup {
         int failed=0, done=0;
         try {
             string root=AppDomain.CurrentDomain.BaseDirectory;
-            string folder=Path.Combine(root,"plugins","GarageLens","images");
+            string folder=Path.Combine(root,"packages","garage_lens","data","images");
             string manifest=Path.Combine(root,"images.tsv");
             Directory.CreateDirectory(folder);
             Console.WriteLine("Garage Lens    |    GTA VI Explorer / Mic Scripts");

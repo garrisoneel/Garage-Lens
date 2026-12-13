@@ -217,7 +217,9 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host,vise_plugin_info_v1* info) try{
  auto s=make_unique<State>();s->host=api;
  HMODULE self=nullptr;wchar_t file[2048]{};
  if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(LPCWSTR)&threadMain,&self)||!GetModuleFileNameW(self,file,2048))return VISE_ERR_UNAVAILABLE;
- s->folder=fs::path(file).parent_path()/L"GarageLens";
+ fs::path dir=fs::path(file).parent_path();
+ fs::path data=dir.parent_path()/L"data";
+ s->folder=dir.filename()==L"plugins"&&fs::exists(data)?data:dir/L"GarageLens";
  auto cfg=s->folder/L"GarageLens.ini";
  auto setting=[&](const wchar_t* key,int d,int lo,int hi){return clamp(int(GetPrivateProfileIntW(L"Preview",key,d,cfg.c_str())),lo,hi);};
  s->portraits=setting(L"UsePortraits",1,0,1)!=0;

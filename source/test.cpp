@@ -6,7 +6,7 @@
 int wmain(int argc,wchar_t**argv){
  winrt::init_apartment();auto engine=OcrEngine::TryCreateFromUserProfileLanguages(); if(!engine){puts("No OCR engine");return 2;}
  GdiplusStartupInput gi;ULONG_PTR tok;GdiplusStartup(&tok,&gi,nullptr);
- fs::path images=argc>1?fs::path(argv[1]):fs::path("../plugins/GarageLens/images");
+ fs::path images=argc>1?fs::path(argv[1]):fs::path("../packages/garage_lens/data/images");
  Catalog cat;int bad=0;
  auto studio=loadStudio(images.parent_path());if(!studio){puts("No studio.png");return 4;}
  auto variants=images.parent_path()/"variants.txt";

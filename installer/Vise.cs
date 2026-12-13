@@ -75,7 +75,7 @@ internal static partial class Setup {
                     }finally{if(File.Exists(temp))File.Delete(temp);}
                 }
             }
-            var failure=Check(root,false);if(failure!=null)throw new IOException(failure);
+            var failure=Check(root,false,false);if(failure!=null)throw new IOException(failure);
         }catch(Exception ex){
             bool restored=true;
             foreach(var pair in written)try{
