@@ -30,7 +30,10 @@ try{
    $entry='garage_lens/'+$relative
    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file.FullName,$entry,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
   }
-  if($archive.Entries.Count -ne 202){throw "Expected 202 ZIP entries, found $($archive.Entries.Count)"}
  }finally{$archive.Dispose();$stream.Dispose()}
+ $check=[IO.Compression.ZipFile]::OpenRead($zip)
+ try{
+  if($check.Entries.Count -ne 202){throw "Expected 202 ZIP entries, found $($check.Entries.Count)"}
+ }finally{$check.Dispose()}
  Write-Host "Wrote $zip"
 }finally{Pop-Location}
