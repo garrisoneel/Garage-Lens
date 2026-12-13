@@ -1,18 +1,31 @@
 GARAGE LENS  /  0.4.1 beta
-Scooter Bros   •   GTA VI 1.0.2.1   •   Windows x64   •   VISE package build
+Scooter Bros   •   GTA VI 1.0.2.1   •   Windows x64   •   VISE package
 https://github.com/GreyTheImp/Garage-Lens/releases/tag/v0.4.1
 
-Windows setup
-Close the game and run Garage-Lens-Setup.exe from the release page.
-Select the folder with the runner executable. Garage Lens installs as one
-VISE package, packages\garage_lens. VISE must be a package-capable build:
-vise-bundle.json must list "packages" under "features". The pinned 0.5.0
-bundle downloaded by Install VISE does not, so setup reports
-"VISE packages required" and does not install an inert package. Install a
-package-capable VISE build, then choose Refresh and Install Garage Lens.
-The installer keeps GarageLens.ini, aliases.txt and the local image cache.
-Uninstall removes installed files from packages\garage_lens and keeps shared
-VISE files. See README.md for removal details.
+Manual installation
+1. Close the game and runner. Use a package-capable VISE build: its
+   vise-bundle.json must list "packages" under "features". VISE 0.5.0 as
+   published does not declare that feature.
+2. Download and extract Garage-Lens-0.4.1.zip. The ZIP root is the
+   garage_lens folder.
+3. Copy garage_lens into the packages folder beside the runner executable,
+   so the files end up under <runner bin>\packages\garage_lens.
+   Check packages\garage_lens\vise.mod.json,
+   packages\garage_lens\plugins\GarageLens.asi,
+   packages\garage_lens\scripts\main.luau,
+   packages\garage_lens\data\studio.png,
+   packages\garage_lens\data\portraits\comet7.png and, if downloaded,
+   packages\garage_lens\data\images\comet7.png.
+4. Run the game in borderless windowed mode and select a vehicle in
+   Scooter Bros. Ctrl + Shift + L toggles previews for this session.
+5. Optional for the full catalog. From a source checkout, run
+   source\build-images.cmd, then run Get_Images.exe beside images.tsv. It
+   fetches thumbnails from GTA VI Explorer and Leonida Hub, verifies their
+   SHA-256 digests and converts them to PNG. Wait for “281 ready, 0 failed”.
+   Run again to resume an interrupted download. The downloader needs
+   .NET Framework 4.8 and the Windows WebP codec. It writes the cache to
+   packages\garage_lens\data\images under the checkout; copy that images
+   folder into the installed package.
 
 Highlight a vehicle in Scooter Bros. The preview stays in a fixed position
 on the left side of the screen. Controls and the original name remain visible.
@@ -34,10 +47,10 @@ Changes in 0.4.1
   references. Details, paint, wheels and emblems may differ from the game.
   Variants still use the base model portrait except the Venturas BLVD.
 • Upgrading from 0.3.2 or 0.4.0 with 281 cached images? Close the game,
-  install a package-capable VISE build, copy the complete packages\garage_lens
-  folder into the runner folder and keep your GarageLens.ini, aliases.txt and
-  data\images. Remove the old flat plugins\GarageLens.asi, plugins\GarageLens
-  and scripts\GarageLens.luau. Keep all other settings.
+  use a package-capable VISE build, copy the complete packages\garage_lens
+  folder into the runner's packages folder and keep your GarageLens.ini,
+  aliases.txt and data\images. Remove the old flat plugins\GarageLens.asi,
+  plugins\GarageLens and scripts\GarageLens.luau. Keep all other settings.
 • A missing portrait falls back to the local image cache. Set UsePortraits=0
   under [Preview] in GarageLens.ini and restart to use the old images.
   If omitted, UsePortraits defaults to 1.
@@ -57,39 +70,19 @@ Since 0.3.0
   GarageLens.ini to adjust the panel. HoldMs controls missed-read tolerance.
   Restart after editing. When upgrading, keep your custom aliases.txt.
 
-Manual installation
-1. Extract the entire ZIP to a writable folder.
-2. Optional for the 194 Studio portraits. For the full catalog, run Get_Images.exe beside images.tsv. It fetches the thumbnails from
-   GTA VI Explorer and Leonida Hub, verifies their SHA-256 digests and converts them to PNG.
-   Wait for “281 ready, 0 failed”. Run again to resume an interrupted download.
-   The downloader needs .NET Framework 4.8 and the Windows WebP codec.
-   It writes the cache to packages\garage_lens\data\images.
-3. Close the game. Copy the whole packages\garage_lens folder into the
-   runner's packages folder. Do not split it into plugins\ and scripts\.
-   Check packages\garage_lens\vise.mod.json,
-   packages\garage_lens\plugins\GarageLens.asi,
-   packages\garage_lens\scripts\main.luau,
-   packages\garage_lens\data\studio.png,
-   packages\garage_lens\data\portraits\comet7.png and, if downloaded,
-   packages\garage_lens\data\images\comet7.png.
-4. Use a package-capable VISE build with enable_overlay = true in vise.ini.
-   Its vise-bundle.json must list "packages" under "features". Run the game
-   in borderless windowed mode and select a vehicle in Scooter Bros.
-   Ctrl + Shift + L toggles previews for this session.
-
 Custom names can be mapped in packages\garage_lens\data\aliases.txt using
 Laguna=comet7, for example. See models.txt for IDs. Restart after editing.
-To uninstall, close the game and remove the packages\garage_lens folder only.
+To uninstall, close the game and delete the packages\garage_lens folder.
 
 While active with the game in front, the plugin samples a region of the
 visible game window to locate the selection outline. Windows OCR reads
 the name strip locally. No frames or OCR text are saved or transmitted.
-The optional catalog downloader and VISE download use the network. No save or game archive edits.
-Look for “Garage Lens: Windows OCR ready” in vise.log. Install a Windows
-OCR language if missing. Occlusion, HDR, exclusive fullscreen, scaling,
-renamed vehicles and ambiguous text can cause missed or wrong matches.
-ScanMs in GarageLens.ini adjusts the search interval. Absent files are
-skipped. A changed upstream file will fail checksum verification.
+The optional catalog downloader uses the network. No save or game archive
+edits. Look for “Garage Lens: Windows OCR ready” in vise.log. Install a
+Windows OCR language if missing. Occlusion, HDR, exclusive fullscreen,
+scaling, renamed vehicles and ambiguous text can cause missed or wrong
+matches. ScanMs in GarageLens.ini adjusts the search interval. Absent
+files are skipped. A changed upstream file will fail checksum verification.
 Beta tested offline on seven screenshots and with a mock VISE host.
 In-game behavior has not yet been confirmed. Share the original archive
 without your image cache. Third-party images are not licensed by this code.
@@ -123,6 +116,9 @@ No affiliation with Rockstar Games, Take-Two, VISE or Mic Scripts.
 BUILD
 Use Visual Studio 2022 Build Tools x64, C++20, Windows SDK 10.0.26100
 and .NET Framework 4.8. Run source\build.cmd and source\build-images.cmd.
+Run release.ps1 to build the ASI and write dist\Garage-Lens-0.4.1.zip.
+The ZIP root is garage_lens; it contains vise.mod.json, plugins\GarageLens.asi,
+scripts\main.luau, five data files and 194 portraits, and excludes data\images.
 Run source\build.cmd test to compile the offline checker. Invoke test.exe
 from source with the PNG folder as the first argument. Optional additional
 arguments are 1600 x 900 BMP phone screenshots. The test writes sample

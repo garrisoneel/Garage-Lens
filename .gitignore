@@ -1,4 +1,4 @@
-/build/
+/dist/
 *.exe
 *.dll
 *.asi
@@ -10,6 +10,5 @@
 /source/previews/
 /source/*.png
 /packages/garage_lens/data/images/
-/GarageLens-Backups/
 .vs/
 Thumbs.db
